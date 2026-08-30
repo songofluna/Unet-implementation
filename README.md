@@ -114,21 +114,21 @@ In the U-Net, intermediate encoder feature maps are directly connected to decode
 
 For example, at the first decoder stage, the upsampled decoder feature has shape
 
-$$
+```math
 [B, 64, 64, 64]
-$$
+```
 
 and the corresponding encoder feature also has shape
 
-$$
-[B, 64, 64, 64].
-$$
+```math
+[B, 64, 64, 64]
+```
 
 Concatenating the two tensors along the channel dimension produces
 
-$$
-[B, 128, 64, 64].
-$$
+```math
+[B, 128, 64, 64]
+```
 
 In PyTorch, this was implemented as:
 
@@ -180,20 +180,20 @@ The final layer of each model outputs raw logits without applying sigmoid.
 
 For each pixel logit $z$, the foreground probability was computed during inference as
 
-$$
-p = \sigma(z).
-$$
+```math
+p = \sigma(z)
+```
 
 The binary segmentation mask was then generated using a threshold of $0.5$:
 
-$$
+```math
 \hat{y}
 =
 \begin{cases}
 1 & p \ge 0.5 \\
-0 & p < 0.5.
+0 & p < 0.5
 \end{cases}
-$$
+```
 
 ---
 
@@ -205,21 +205,21 @@ Let the prediction mask be $\hat{Y}$ and the ground truth be $Y$.
 
 IoU was defined as
 
-$$
+```math
 \mathrm{IoU}
 =
 \frac{|\hat{Y} \cap Y|}
-{|\hat{Y} \cup Y|}.
-$$
+{|\hat{Y} \cup Y|}
+```
 
 Dice coefficient was calculated as
 
-$$
+```math
 \mathrm{Dice}
 =
 \frac{2|\hat{Y} \cap Y|}
-{|\hat{Y}| + |Y|}.
-$$
+{|\hat{Y}| + |Y|}
+```
 
 IoU and Dice were calculated for each test image and then averaged across the full test set.
 
