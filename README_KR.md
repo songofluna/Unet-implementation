@@ -57,7 +57,7 @@ Mask  : [1, 128, 128]
 ```
 
 <p align="center">
-  <img src="result/figures/dataset_trimap.png" width="850">
+  <img src="results/figures/dataset_trimap.png" width="850">
 </p>
 
 ---
@@ -249,7 +249,7 @@ $$
 두 model의 차이는 매우 작았으며 qualitative result에서도 U-Net이 일관되게 더 좋은 segmentation mask를 생성한다고 판단하기 어려웠다.
 
 <p align="center">
-  <img src="result/figures/shallow_predictions.png" width="950">
+  <img src="results/figures/shallow_predictions.png" width="950">
 </p>
 
 Prediction을 살펴보면 두 model 모두 pet의 전체적인 위치와 silhouette는 비교적 잘 복원했다.
@@ -337,7 +337,7 @@ Spatial compression을 더 강하게 만든 뒤에도 skip connection을 사용�
 | Deep U-Net | 0.6927 | 0.8033 |
 
 <p align="center">
-  <img src="result/figures/result_summary.png" width="900">
+  <img src="results/figures/result_summary.png" width="900">
 </p>
 
 이번 실행에서는 Deep architecture가 각각의 shallow architecture보다 높은 score를 기록했다.
