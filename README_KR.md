@@ -116,23 +116,23 @@ U-Net에서는 encoder의 intermediate feature map을 동일한 spatial resoluti
 
 예를 들어 첫 번째 decoder stage에서 upsampling된 feature의 shape은
 
-$$
+```math
 [B, 64, 64, 64]
-$$
+```
 
 이고, encoder에서 저장한 feature 역시
 
-$$
+```math
 [B, 64, 64, 64]
-$$
+```
 
 이다.
 
 두 tensor를 channel dimension으로 concatenate하면
 
-$$
+```math
 [B, 128, 64, 64]
-$$
+```
 
 가 된다.
 
@@ -186,20 +186,20 @@ Model의 마지막 layer에서는 sigmoid를 적용하지 않고 raw logit을 �
 
 각 pixel의 logit을 $z$라고 하면 inference 단계에서
 
-$$
+```math
 p = \sigma(z)
-$$
+```
 
 를 계산한 뒤,
 
-$$
+```math
 \hat{y}
 =
 \begin{cases}
 1 & p \ge 0.5 \\
 0 & p < 0.5
 \end{cases}
-$$
+```
 
 를 이용하여 binary segmentation mask를 생성했다.
 
@@ -211,23 +211,23 @@ Segmentation 성능은 Mean IoU와 Mean Dice coefficient를 사용하여 평가�
 
 Prediction mask를 $\hat{Y}$, ground truth를 $Y$라고 하면 IoU는
 
-$$
+```math
 \mathrm{IoU}
 =
 \frac{|\hat{Y} \cap Y|}
 {|\hat{Y} \cup Y|}
-$$
+```
 
 로 정의했다.
 
 Dice coefficient는
 
-$$
+```math
 \mathrm{Dice}
 =
 \frac{2|\hat{Y} \cap Y|}
 {|\hat{Y}| + |Y|}
-$$
+```
 
 로 계산했다.
 
