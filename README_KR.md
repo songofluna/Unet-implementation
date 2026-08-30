@@ -28,33 +28,14 @@
 
 라는 추가 가설을 세웠고, pooling stage를 하나 더 추가하여 bottleneck을 $16 \times 16$까지 압축한 Deep Baseline과 Deep U-Net을 다시 비교했다.
 
-전체 실험 흐름은 다음과 같다.
+실험은 두 단계로 진행했다.
 
-```mermaid
-flowchart TD
-    A["Oxford-IIIT Pet<br/>Binary Segmentation"]
-    B["Baseline Encoder–Decoder<br/>Bottleneck 32 × 32"]
-    C["U-Net<br/>Skip Connections"]
-    D["Qualitative Comparison<br/>Prediction Masks"]
-    E["IoU / Dice Evaluation"]
-    F["Similar Performance"]
-    G["New Hypothesis<br/>Spatial compression이 약한가?"]
-    H["Deep Baseline<br/>Bottleneck 16 × 16"]
-    I["Deep U-Net<br/>Bottleneck 16 × 16"]
-    J["Final Comparison"]
+| Stage | Comparison | Bottleneck | Purpose |
+|---|---|:---:|---|
+| 1 | Baseline vs U-Net | $32 \times 32$ | 기본 구조에서 skip connection의 효과 확인 |
+| 2 | Deep Baseline vs Deep U-Net | $16 \times 16$ | 더 강한 spatial compression에서도 같은 경향이 나타나는지 추가 확인 |
 
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> H
-    G --> I
-    H --> J
-    I --> J
-```
+각 실험에서는 prediction mask를 직접 비교하고 Mean IoU와 Mean Dice를 함께 측정했다.
 
 ---
 
@@ -102,29 +83,22 @@ Mask  : [1, 128, 128]
 
 먼저 skip connection이 없는 간단한 Encoder–Decoder를 구현했다.
 
-```mermaid
-flowchart TD
-    A["Input<br/>3 × 128 × 128"]
+전체 구조는 다음과 같다.
 
-    B["ConvBlock<br/>3 → 32<br/>32 × 128 × 128"]
-    C["MaxPool<br/>32 × 64 × 64"]
-
-    D["ConvBlock<br/>32 → 64<br/>64 × 64 × 64"]
-    E["MaxPool<br/>64 × 32 × 32"]
-
-    F["Bottleneck<br/>ConvBlock 64 → 128<br/>128 × 32 × 32"]
-
-    G["ConvTranspose2d<br/>128 → 64<br/>64 × 64 × 64"]
-    H["ConvBlock<br/>64 → 64"]
-
-    I["ConvTranspose2d<br/>64 → 32<br/>32 × 128 × 128"]
-    J["ConvBlock<br/>32 → 32"]
-
-    K["1×1 Convolution<br/>32 → 1"]
-    L["Output Mask<br/>1 × 128 × 128"]
-
-    A --> B --> C --> D --> E --> F
-    F --> G --> H --> I --> J --> K --> L
+```text
+Input            3 × 128 × 128
+  ↓
+ConvBlock        32 × 128 × 128
+  ↓ MaxPool
+ConvBlock        64 × 64 × 64
+  ↓ MaxPool
+Bottleneck      128 × 32 × 32
+  ↓ ConvTranspose2d
+Decoder Block    64 × 64 × 64
+  ↓ ConvTranspose2d
+Decoder Block    32 × 128 × 128
+  ↓ 1×1 Conv
+Output Mask       1 × 128 × 128
 ```
 
 Encoder에서는 pooling을 통해 spatial resolution을
@@ -237,25 +211,10 @@ Concatenate     : 64 channels
 
 Baseline과 U-Net의 핵심적인 차이는 다음과 같이 정리할 수 있다.
 
-```mermaid
-flowchart LR
-    subgraph A["Baseline"]
-        A1["Encoder"]
-        A2["Bottleneck"]
-        A3["Decoder"]
-
-        A1 --> A2 --> A3
-    end
-
-    subgraph B["U-Net"]
-        B1["Encoder"]
-        B2["Bottleneck"]
-        B3["Decoder"]
-
-        B1 --> B2 --> B3
-        B1 -. "High-resolution Features" .-> B3
-    end
-```
+| Model | Decoder가 사용하는 정보 |
+|---|---|
+| Baseline | Bottleneck을 거쳐 전달된 feature만 사용 |
+| U-Net | Bottleneck feature + encoder의 high-resolution feature 사용 |
 
 Skip connection을 통해 decoder는 bottleneck representation뿐 아니라 encoder에서 추출한 high-resolution spatial feature를 직접 사용할 수 있다.
 
@@ -370,25 +329,10 @@ Qualitative result에서도 U-Net이 Baseline보다 일관되게 더 좋은 segm
 
 이를 확인하기 위해 pooling stage를 하나 추가했다.
 
-```mermaid
-flowchart LR
-    subgraph A["Shallow Architecture"]
-        A1["Input<br/>128 × 128"]
-        A2["64 × 64"]
-        A3["Bottleneck<br/>32 × 32"]
-
-        A1 --> A2 --> A3
-    end
-
-    subgraph B["Deep Architecture"]
-        B1["Input<br/>128 × 128"]
-        B2["64 × 64"]
-        B3["32 × 32"]
-        B4["Bottleneck<br/>16 × 16"]
-
-        B1 --> B2 --> B3 --> B4
-    end
-```
+| Architecture | Pooling Stages | Bottleneck Resolution |
+|---|:---:|:---:|
+| Shallow | 2 | $32 \times 32$ |
+| Deep | 3 | $16 \times 16$ |
 
 Deep architecture에서는 spatial resolution을
 
@@ -424,71 +368,33 @@ Decoder
 
 Deep Baseline은 추가된 encoder/decoder stage를 사용하지만 skip connection은 사용하지 않는다.
 
-```mermaid
-flowchart TD
-    A["Input<br/>3 × 128 × 128"]
-
-    B["Encoder 1<br/>32 × 128 × 128"]
-    C["MaxPool"]
-
-    D["Encoder 2<br/>64 × 64 × 64"]
-    E["MaxPool"]
-
-    F["Encoder 3<br/>128 × 32 × 32"]
-    G["MaxPool"]
-
-    H["Bottleneck<br/>256 × 16 × 16"]
-
-    I["Decoder 1<br/>128 × 32 × 32"]
-    J["Decoder 2<br/>64 × 64 × 64"]
-    K["Decoder 3<br/>32 × 128 × 128"]
-
-    L["Output<br/>1 × 128 × 128"]
-
-    A --> B --> C --> D --> E --> F --> G --> H
-    H --> I --> J --> K --> L
+```text
+Input 128 × 128
+   ↓
+Encoder 1 : 32 channels
+   ↓ Pool
+Encoder 2 : 64 channels
+   ↓ Pool
+Encoder 3 : 128 channels
+   ↓ Pool
+Bottleneck : 256 channels, 16 × 16
+   ↓
+Decoder : 128 → 64 → 32 channels
+   ↓
+Output : 1 × 128 × 128
 ```
 
 ### Deep U-Net
 
 Deep U-Net은 동일한 encoder/decoder depth를 사용하면서 세 개의 skip connection을 추가했다.
 
-```mermaid
-flowchart TD
-    A["Input<br/>3 × 128 × 128"]
+| Decoder Resolution | Decoder Feature | Skip Feature | Concatenated Channels |
+|:---:|---:|---:|---:|
+| $32 \times 32$ | 128 | 128 | 256 |
+| $64 \times 64$ | 64 | 64 | 128 |
+| $128 \times 128$ | 32 | 32 | 64 |
 
-    B["e1<br/>32 × 128 × 128"]
-    C["MaxPool"]
-
-    D["e2<br/>64 × 64 × 64"]
-    E["MaxPool"]
-
-    F["e3<br/>128 × 32 × 32"]
-    G["MaxPool"]
-
-    H["Bottleneck<br/>256 × 16 × 16"]
-
-    I["Upsample<br/>128 × 32 × 32"]
-    J["Concat e3<br/>256 channels"]
-    K["Decoder<br/>128 × 32 × 32"]
-
-    L["Upsample<br/>64 × 64 × 64"]
-    M["Concat e2<br/>128 channels"]
-    N["Decoder<br/>64 × 64 × 64"]
-
-    O["Upsample<br/>32 × 128 × 128"]
-    P["Concat e1<br/>64 channels"]
-    Q["Decoder<br/>32 × 128 × 128"]
-
-    R["Output<br/>1 × 128 × 128"]
-
-    A --> B --> C --> D --> E --> F --> G --> H
-    H --> I --> J --> K --> L --> M --> N --> O --> P --> Q --> R
-
-    F -. "Skip Connection" .-> J
-    D -. "Skip Connection" .-> M
-    B -. "Skip Connection" .-> P
-```
+즉 Deep Baseline과의 차이는 decoder의 각 resolution에서 대응되는 encoder feature를 추가로 전달한다는 점이다.
 
 Deep Baseline과 Deep U-Net은 동일한 encoder/decoder depth와 bottleneck resolution을 사용했다.
 
@@ -530,65 +436,40 @@ Spatial compression을 더 강하게 만든 뒤에도 skip connection을 사용�
 
 ## 9. Results Summary
 
-전체 실험 과정은 다음과 같이 정리할 수 있다.
+두 단계의 비교에서 공통적으로 관찰된 결과는 다음과 같다.
 
-```mermaid
-flowchart TD
-    A["Initial Hypothesis<br/>Skip connection improves segmentation"]
+| Comparison | Baseline IoU | U-Net IoU | Observation |
+|---|---:|---:|---|
+| Shallow | **0.6863** | 0.6823 | 거의 동일한 성능 |
+| Deep | **0.7007** | 0.6927 | 거의 동일한 성능 |
 
-    B["Shallow Baseline"]
-    C["Shallow U-Net"]
+첫 번째 실험에서는 skip connection의 뚜렷한 이득이 나타나지 않았다. 이에 bottleneck의 spatial compression을 강화한 두 번째 실험을 추가했지만, 같은 방향의 결과가 관찰되었다.
 
-    D["Similar IoU / Dice<br/>No clear advantage"]
-
-    E["New Hypothesis<br/>Spatial compression이 약한가?"]
-
-    F["Deep Baseline<br/>16 × 16 bottleneck"]
-    G["Deep U-Net<br/>16 × 16 bottleneck"]
-
-    H["Again similar IoU / Dice"]
-
-    I["No clear skip-connection improvement<br/>under this setup"]
-
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E
-    E --> F
-    E --> G
-    F --> H
-    G --> H
-    H --> I
-```
-
-즉 본 실험에서는 skip connection을 추가했을 때 일관된 segmentation performance improvement가 나타나지 않았다.
+따라서 이번 프로젝트의 범위에서는 **skip connection을 추가했을 때 일관된 segmentation performance improvement를 확인하지 못했다.**
 
 ---
 
 ## 10. Discussion
 
-이번 실험 결과만으로 **skip connection이 segmentation에서 효과가 없다**고 결론 내릴 수는 없다.
+이번 결과의 핵심은 **skip connection이 segmentation에서 효과가 없다는 것**이 아니라, **이번에 구성한 실험 조건에서는 그 추가적인 이득이 metric으로 뚜렷하게 나타나지 않았다는 것**이다.
 
-본 실험에는 몇 가지 제한이 존재한다.
+이 프로젝트의 목적은 original U-Net의 성능을 그대로 재현하거나 skip connection의 일반적인 효과를 통계적으로 검증하는 것이 아니었다. 작은 Encoder–Decoder와 U-Net을 직접 구현한 뒤, 가능한 한 비슷한 조건에서 architecture component 하나를 바꾸었을 때 어떤 차이가 나타나는지 확인하는 데 초점을 두었다.
 
-첫째, 사용한 architecture는 실제 original U-Net보다 훨씬 작은 compact network이다.
+이 관점에서 몇 가지 실험 조건은 의도적으로 단순하게 유지했다.
 
-둘째, segmentation loss로 `BCEWithLogitsLoss`만 사용했으며 Dice Loss와 같은 overlap-oriented objective는 사용하지 않았다.
+첫째, 계산량과 구현 복잡도를 줄이기 위해 original U-Net보다 작은 compact architecture를 사용했다. 따라서 여기서 얻은 결과를 더 깊고 큰 U-Net architecture에 그대로 일반화할 수는 없다.
 
-셋째, 각 architecture를 하나의 random initialization과 한 번의 training run으로만 평가했다.
+둘째, loss function은 모든 model에서 `BCEWithLogitsLoss`로 고정했다. Dice Loss 등을 함께 사용하지 않은 이유는 loss까지 동시에 변경하면 architecture 차이와 objective 차이를 분리해서 보기 어려워지기 때문이다. 이번 비교에서는 loss를 고정하고 architecture 변화에 집중했다.
 
-실험에서 관찰된 model 간 metric 차이는 모두 매우 작기 때문에 random initialization이나 stochastic optimization에 의해 순서가 바뀔 가능성이 있다.
+셋째, 각 model은 한 번의 training run으로 비교했다. Baseline과 U-Net 사이의 IoU/Dice 차이가 매우 작았기 때문에, 이 수치만으로 두 architecture의 안정적인 순위를 주장하기보다는 **이번 run에서는 뚜렷한 차이가 나타나지 않았다**고 해석하는 것이 적절하다.
 
-넷째, Deep architecture 실험은 첫 번째 shallow experiment의 test result를 확인한 이후 설계한 exploratory ablation이다.
+또한 Deep architecture는 첫 번째 shallow comparison에서 예상과 다른 결과가 나온 뒤 그 이유를 탐색하기 위해 추가한 **exploratory ablation**이다. 즉 두 번째 실험은 독립적인 최종 검증이라기보다, "spatial compression을 더 강하게 만들면 결과가 달라지는가?"라는 후속 질문을 확인하기 위한 실험으로 보는 것이 맞다.
 
-따라서 이 프로젝트의 test set은 엄밀한 의미에서 완전히 untouched final holdout으로 사용되지 않았다.
+따라서 이번 프로젝트에서 내릴 수 있는 결론은 다음과 같다.
 
-보다 엄밀한 실험을 수행하려면 별도의 validation set을 구성하고 architecture 및 hyperparameter 결정은 validation set만을 사용한 뒤 test set은 마지막 한 번의 최종 평가에만 사용해야 한다.
+> **Oxford-IIIT Pet binary segmentation을 대상으로 한 본 compact architecture와 training setup에서는, skip connection을 추가했을 때 Mean IoU와 Mean Dice의 명확한 향상을 확인하지 못했다. 또한 bottleneck resolution을 $32 \times 32$에서 $16 \times 16$으로 더 낮춘 추가 실험에서도 같은 경향이 나타났다.**
 
-따라서 이번 프로젝트에서 내릴 수 있는 가장 적절한 결론은 다음과 같다.
-
-> **본 프로젝트에서 사용한 dataset, architecture, loss function 및 training condition에서는 skip connection으로 인한 추가적인 segmentation performance improvement를 명확하게 확인하지 못했다.**
+이 결과는 U-Net의 일반적인 유효성을 반박하는 결과가 아니라, **architecture의 효과가 dataset, model capacity, optimization setting과 함께 관찰되어야 한다는 점을 보여주는 작은 ablation 결과**로 해석했다.
 
 ---
 
@@ -600,16 +481,9 @@ flowchart TD
 
 하지만 실제 결과가 예상과 달랐고, 그 결과를 바탕으로 새로운 가설을 세웠다.
 
-```mermaid
-flowchart LR
-    A["Initial Hypothesis"]
-    B["Controlled Experiment"]
-    C["Unexpected Result"]
-    D["New Hypothesis"]
-    E["Additional Ablation"]
-    F["Result Interpretation"]
-
-    A --> B --> C --> D --> E --> F
+```text
+Initial Hypothesis → Controlled Comparison → Unexpected Result
+                   → New Hypothesis → Additional Ablation → Interpretation
 ```
 
 직접 확인한 내용은 다음과 같다.
@@ -636,12 +510,12 @@ flowchart LR
 
 ## 12. Future Work
 
-보다 엄밀한 실험을 위해 다음과 같은 확장이 가능하다.
+이번 구현을 더 큰 비교 실험으로 확장한다면 다음 항목을 추가로 확인할 수 있다.
 
-- 여러 random seed에서 반복 학습 후 `mean ± standard deviation` 비교
-- Train / validation / test split 분리
-- BCE + Dice Loss 적용
-- Original U-Net에 가까운 encoder depth 사용
+- 여러 random seed에서 반복 학습하여 `mean ± standard deviation` 비교
+- architecture 선택용 validation set을 별도로 구성
+- BCE와 BCE + Dice Loss의 objective ablation
+- Original U-Net에 가까운 depth와 channel width 사용
 - Data augmentation 적용
 - Boundary-specific metric 추가
 - 더 긴 training과 learning-rate scheduling 적용
