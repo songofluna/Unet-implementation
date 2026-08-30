@@ -451,25 +451,9 @@ Spatial compression을 더 강하게 만든 뒤에도 skip connection을 사용�
 
 ## 10. Discussion
 
-이번 결과의 핵심은 **skip connection이 segmentation에서 효과가 없다는 것**이 아니라, **이번에 구성한 실험 조건에서는 그 추가적인 이득이 metric으로 뚜렷하게 나타나지 않았다는 것**이다.
+이번 실험에서는 shallow architecture와 deep architecture 모두에서 skip connection을 추가했을 때 Mean IoU와 Mean Dice의 뚜렷한 향상이 나타나지 않았다.
 
-이 프로젝트의 목적은 original U-Net의 성능을 그대로 재현하거나 skip connection의 일반적인 효과를 통계적으로 검증하는 것이 아니었다. 작은 Encoder–Decoder와 U-Net을 직접 구현한 뒤, 가능한 한 비슷한 조건에서 architecture component 하나를 바꾸었을 때 어떤 차이가 나타나는지 확인하는 데 초점을 두었다.
-
-이 관점에서 몇 가지 실험 조건은 의도적으로 단순하게 유지했다.
-
-첫째, 계산량과 구현 복잡도를 줄이기 위해 original U-Net보다 작은 compact architecture를 사용했다. 따라서 여기서 얻은 결과를 더 깊고 큰 U-Net architecture에 그대로 일반화할 수는 없다.
-
-둘째, loss function은 모든 model에서 `BCEWithLogitsLoss`로 고정했다. Dice Loss 등을 함께 사용하지 않은 이유는 loss까지 동시에 변경하면 architecture 차이와 objective 차이를 분리해서 보기 어려워지기 때문이다. 이번 비교에서는 loss를 고정하고 architecture 변화에 집중했다.
-
-셋째, 각 model은 한 번의 training run으로 비교했다. Baseline과 U-Net 사이의 IoU/Dice 차이가 매우 작았기 때문에, 이 수치만으로 두 architecture의 안정적인 순위를 주장하기보다는 **이번 run에서는 뚜렷한 차이가 나타나지 않았다**고 해석하는 것이 적절하다.
-
-또한 Deep architecture는 첫 번째 shallow comparison에서 예상과 다른 결과가 나온 뒤 그 이유를 탐색하기 위해 추가한 **exploratory ablation**이다. 즉 두 번째 실험은 독립적인 최종 검증이라기보다, "spatial compression을 더 강하게 만들면 결과가 달라지는가?"라는 후속 질문을 확인하기 위한 실험으로 보는 것이 맞다.
-
-따라서 이번 프로젝트에서 내릴 수 있는 결론은 다음과 같다.
-
-> **Oxford-IIIT Pet binary segmentation을 대상으로 한 본 compact architecture와 training setup에서는, skip connection을 추가했을 때 Mean IoU와 Mean Dice의 명확한 향상을 확인하지 못했다. 또한 bottleneck resolution을 $32 \times 32$에서 $16 \times 16$으로 더 낮춘 추가 실험에서도 같은 경향이 나타났다.**
-
-이 결과는 U-Net의 일반적인 유효성을 반박하는 결과가 아니라, **architecture의 효과가 dataset, model capacity, optimization setting과 함께 관찰되어야 한다는 점을 보여주는 작은 ablation 결과**로 해석했다.
+다만 model 간 성능 차이가 매우 작고, 본 프로젝트에서는 compact architecture와 단일 training run을 사용했기 때문에 이 결과를 일반적인 U-Net의 성능에 그대로 적용하기는 어렵다.
 
 ---
 
