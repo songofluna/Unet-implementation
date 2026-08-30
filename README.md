@@ -55,7 +55,7 @@ Mask  : [1, 128, 128]
 ```
 
 <p align="center">
-  <img src="result/figures/dataset_trimap.png" width="850">
+  <img src="results/figures/dataset_trimap.png" width="850">
 </p>
 
 ---
@@ -239,7 +239,7 @@ Contrary to the initial expectation, adding skip connections did not result in h
 The difference between the two models was very small, and the qualitative results also did not show that the U-Net consistently produced better segmentation masks.
 
 <p align="center">
-  <img src="result/figures/shallow_predictions.png" width="950">
+  <img src="results/figures/shallow_predictions.png" width="950">
 </p>
 
 Both models generally recovered the location and overall silhouette of the pet.
@@ -327,7 +327,7 @@ The complete experimental results are summarized below.
 | Deep U-Net | 0.6927 | 0.8033 |
 
 <p align="center">
-  <img src="result/figures/result_summary.png" width="900">
+  <img src="results/figures/result_summary.png" width="900">
 </p>
 
 In this run, both Deep architectures achieved higher scores than their corresponding shallow architectures.
