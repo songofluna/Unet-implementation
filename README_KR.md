@@ -460,6 +460,3 @@ Result Interpretation
 | U-Net | ✓ | $32 \times 32$ | 0.6823 | 0.7971 |
 | Deep Baseline | ✗ | $16 \times 16$ | **0.7007** | **0.8102** |
 | Deep U-Net | ✓ | $16 \times 16$ | 0.6927 | 0.8033 |
-
-> **이번 실험에서는 skip connection 자체에 의한 명확한 성능 향상을 관찰하지 못했다.  
-> 예상과 다른 결과를 그대로 받아들이고 추가 ablation을 통해 원인을 탐색했다는 점을 프로젝트의 핵심 결과로 정리했다.**
