@@ -1,0 +1,5 @@
+model,bottleneck,epochs,mean_iou,mean_dice
+Baseline,32x32,20,0.6863,0.8004
+U-Net,32x32,20,0.6823,0.7971
+Deep Baseline,16x16,10,0.7007,0.8102
+Deep U-Net,16x16,10,0.6927,0.8033

@@ -1,0 +1,61 @@
+model,epoch,train_loss
+Baseline,1,0.4828
+Baseline,2,0.4737
+Baseline,3,0.4625
+Baseline,4,0.4506
+Baseline,5,0.4353
+Baseline,6,0.4054
+Baseline,7,0.3654
+Baseline,8,0.3421
+Baseline,9,0.3210
+Baseline,10,0.3071
+Baseline,11,0.2957
+Baseline,12,0.2923
+Baseline,13,0.2804
+Baseline,14,0.2701
+Baseline,15,0.2642
+Baseline,16,0.2552
+Baseline,17,0.2541
+Baseline,18,0.2524
+Baseline,19,0.2455
+Baseline,20,0.2407
+U-Net,1,0.5455
+U-Net,2,0.4753
+U-Net,3,0.4646
+U-Net,4,0.4590
+U-Net,5,0.4523
+U-Net,6,0.4430
+U-Net,7,0.4063
+U-Net,8,0.3695
+U-Net,9,0.3470
+U-Net,10,0.3241
+U-Net,11,0.3167
+U-Net,12,0.3049
+U-Net,13,0.2939
+U-Net,14,0.2884
+U-Net,15,0.2796
+U-Net,16,0.2742
+U-Net,17,0.2676
+U-Net,18,0.2634
+U-Net,19,0.2557
+U-Net,20,0.2542
+Deep Baseline,1,0.5481
+Deep Baseline,2,0.4397
+Deep Baseline,3,0.3907
+Deep Baseline,4,0.3566
+Deep Baseline,5,0.3221
+Deep Baseline,6,0.3014
+Deep Baseline,7,0.2820
+Deep Baseline,8,0.2645
+Deep Baseline,9,0.2578
+Deep Baseline,10,0.2411
+Deep U-Net,1,0.5420
+Deep U-Net,2,0.4372
+Deep U-Net,3,0.4179
+Deep U-Net,4,0.4024
+Deep U-Net,5,0.3747
+Deep U-Net,6,0.3384
+Deep U-Net,7,0.3089
+Deep U-Net,8,0.2876
+Deep U-Net,9,0.2689
+Deep U-Net,10,0.2511
