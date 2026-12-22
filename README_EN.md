@@ -4,7 +4,7 @@
 
 ## Overview
 
-I implemented U-Net to see how much spatial detail skip connections could recover as the encoder reduced the resolution of an image. I was especially interested in how small or narrow features, such as ears and tails, would appear in the predicted masks.
+I implemented U-Net to see how much spatial detail skip connections could recover as the encoder reduced the resolution of an image.
 
 I used the Oxford-IIIT Pet dataset to separate animals from the background. I first built an encoder–decoder without skip connections, then added them to build a U-Net and compared the masks from the two models.
 
@@ -62,8 +62,6 @@ I computed the overlap between the prediction and ground truth for each image, t
 With a 16 × 16 bottleneck, the deep baseline scored 0.0080 higher in mean IoU than the deep U-Net. **Adding skip connections did not improve mean IoU or Dice for the full animal mask in either experiment.**
 
 I trained each model once. Both the network depth and the number of epochs changed between experiments. Even at the same depth, concatenating feature maps increased the number of decoder parameters in U-Net. These runs give limited evidence about which architecture would perform better across repeated trials.
-
-My original interest was in the outlines of ears and tails. A model can miss part of a tail and still get a high IoU if it segments the body well. Evaluating pixels near the contour separately would give a more direct measure of how well each model recovers those details.
 
 ## Run
 

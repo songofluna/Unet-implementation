@@ -4,7 +4,7 @@
 
 ## Overview
 
-U-Net을 직접 구현해 보고, Encoder에서 해상도를 줄일 때 잃기 쉬운 세부 정보를 Skip Connection이 얼마나 보완해 주는지 확인하고 싶었다. 특히 동물의 귀나 꼬리처럼 가늘고 작은 부분이 예측 마스크에 어떻게 나타나는지 살펴봤다.
+U-Net을 직접 구현해 보고, Encoder에서 해상도를 줄일 때 잃기 쉬운 세부 정보를 Skip Connection이 얼마나 보완해 주는지 확인하고 싶었다.
 
 Oxford-IIIT Pet 데이터로 사진 속 동물과 배경을 구분하는 Image Segmentation을 실습했다. 먼저 Skip Connection이 없는 Encoder–Decoder를 구현하고, 여기에 Skip Connection을 추가한 U-Net과 예측 마스크를 비교했다.
 
@@ -62,8 +62,6 @@ d1 = self.dec1(d1)
 16 × 16까지 줄인 두 번째 실험에서도 Deep Baseline의 Mean IoU가 0.0080 높았다. **두 실험 모두 Skip Connection을 추가했을 때 전체 동물 영역의 평균 IoU와 Dice가 높아지지는 않았다.**
 
 각 모델은 한 번씩만 학습했다. 두 실험 사이에는 모델의 깊이와 학습 횟수가 함께 바뀌었고, 같은 깊이에서도 U-Net은 채널을 이어 붙이면서 Decoder의 파라미터 수가 늘었다. 이 결과만으로 두 구조의 우열을 판단하기는 어렵다.
-
-처음 관심을 둔 부분은 귀나 꼬리의 윤곽이었다. 꼬리가 끊겨도 몸통이 잘 맞으면 전체 IoU는 높을 수 있다. 세부 형태를 얼마나 잘 복원했는지 확인하려면 윤곽 주변의 픽셀을 따로 평가할 필요가 있다.
 
 ## Run
 
